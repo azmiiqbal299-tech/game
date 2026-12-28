@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turn of Fate</title>
+  <style>
+    :root { --ink:#f8f5e8; --gold:#f6c85f; --red:#dc5c54; --green:#61b390; --panel:#171725; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; font-family:Georgia,'Times New Roman',serif; color:var(--ink); background:#090912; }
+    .game { position:relative; width:100vw; height:100vh; min-height:620px; display:grid; grid-template-rows:86px 1fr 190px; background:radial-gradient(circle at 50% 43%,#2a2941 0 15%,#171725 37%,#090912 78%); }
+    .game::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.32; background-image:linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25%),linear-gradient(-45deg,rgba(255,255,255,.025) 25%,transparent 25%); background-size:28px 28px; }
+    header { z-index:2; display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid rgba(246,200,95,.18); }
+    .brand { font-size:20px; letter-spacing:7px; text-transform:uppercase; }
+    .brand span { color:var(--gold); }
+    .turn { position:absolute; right:38px; top:31px; font:700 13px Arial,sans-serif; letter-spacing:2px; color:#aaa6b4; }
+    .arena { position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; align-items:center; max-width:980px; width:100%; margin:auto; }
+    .fighter { position:relative; height:330px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+    .fighter-name { position:absolute; top:5px; font-size:15px; letter-spacing:4px; text-transform:uppercase; }
+    .stats { position:absolute; top:35px; width:220px; }
+    .hp-row { display:flex; justify-content:space-between; font:700 11px Arial,sans-serif; letter-spacing:1px; color:#bbb8c4; }
+    .bar { height:8px; margin-top:7px; background:#393642; border:1px solid #0b0b10; overflow:hidden; }
+    .bar-fill { height:100%; width:100%; background:linear-gradient(90deg,#7e2f31,var(--red)); transition:width .45s ease; }
+    .enemy .bar-fill { background:linear-gradient(90deg,#4b3140,#b95e83); }
+    .energy { display:flex; gap:5px; margin-top:8px; }
+    .energy i { width:8px; height:8px; border:1px solid #777282; transform:rotate(45deg); }
+    .energy i.on { background:var(--gold); border-color:var(--gold); box-shadow:0 0 8px rgba(246,200,95,.5); }
+    .figure { width:210px; height:260px; position:relative; filter:drop-shadow(0 18px 12px rgba(0,0,0,.45)); transition:transform .18s ease; }
+    .enemy { transform:scaleX(-1); }
+    .enemy .stats,.enemy .fighter-name { transform:scaleX(-1); }
+    .enemy .stats { text-align:left; }
+    .shadow { position:absolute; bottom:-8px; width:210px; height:28px; border-radius:50%; background:rgba(0,0,0,.55); }
+    .body { position:absolute; left:55px; bottom:10px; width:100px; height:145px; border-radius:48px 48px 20px 20px; background:linear-gradient(100deg,#2a5264,#6ba0a7 55%,#244a58); clip-path:polygon(28% 0,72% 0,100% 30%,84% 100%,16% 100%,0 30%); }
+    .enemy .body { background:linear-gradient(100deg,#562a50,#9b5b74 55%,#48233e); }
+    .head { position:absolute; left:78px; bottom:145px; width:54px; height:64px; border-radius:50% 50% 42% 42%; background:#d1aa86; }
+    .enemy .head { background:#bca09a; }
+    .head::before { content:""; position:absolute; width:64px; height:30px; left:-5px; top:-3px; border-radius:60% 60% 20% 20%; background:#2a1d28; }
+    .head::after { content:""; position:absolute; width:42px; height:10px; left:6px; bottom:-12px; border-left:4px solid #d1aa86; border-right:4px solid #d1aa86; }
+    .sword { position:absolute; width:10px; height:180px; left:168px; bottom:35px; background:linear-gradient(90deg,#8e96a1,#d8dde0,#777f8a); clip-path:polygon(50% 0,100% 13%,75% 100%,25% 100%,0 13%); transform:rotate(-20deg); }
+    .sword::after { content:""; position:absolute; width:58px; height:9px; left:-24px; bottom:28px; background:#d4aa58; transform:rotate(20deg); }
+    .enemy .sword { height:155px; left:25px; background:linear-gradient(90deg,#733c59,#c57692,#682d48); transform:rotate(16deg); }
+    .slash { position:absolute; left:50%; bottom:100px; width:300px; height:300px; border:4px solid transparent; border-right-color:rgba(246,200,95,.9); border-radius:50%; opacity:0; transform:rotate(-35deg) scale(.3); pointer-events:none; }
+    .slash.active { animation:slash .35s ease-out; }
+    @keyframes slash { 0%{opacity:1;transform:rotate(-35deg) scale(.3)} 100%{opacity:0;transform:rotate(-35deg) scale(1.2)} }
+    .hit { animation:hit .35s ease; }
+    @keyframes hit { 20%,60%{transform:translateX(-18px)} 40%,80%{transform:translateX(12px)} }
+    .enemy.hit { animation:enemyhit .35s ease; }
+    @keyframes enemyhit { 20%,60%{transform:scaleX(-1) translateX(-18px)} 40%,80%{transform:scaleX(-1) translateX(12px)} }
+    .damage { position:absolute; z-index:5; left:50%; top:48%; font:700 28px Arial,sans-serif; color:#fff3c4; text-shadow:0 2px 10px #d15151; animation:float 1s ease forwards; }
+    @keyframes float { to { opacity:0; transform:translateY(-70px); } }
+    .actions { z-index:3; display:flex; align-items:flex-start; justify-content:center; gap:12px; padding-top:26px; background:linear-gradient(180deg,rgba(12,12,20,.92),#090912); border-top:1px solid rgba(246,200,95,.12); }
+    .action { width:170px; height:104px; border:1px solid #4c4a58; background:linear-gradient(145deg,#242431,#171722); color:var(--ink); cursor:pointer; transition:.18s; position:relative; }
+    .action:hover:not(:disabled) { transform:translateY(-5px); border-color:var(--gold); background:linear-gradient(145deg,#303040,#1d1d29); }
+    .action:disabled { opacity:.38; cursor:not-allowed; }
+    .action-name { display:block; font-size:16px; letter-spacing:2px; text-transform:uppercase; }
+    .action-desc { display:block; margin-top:9px; font:11px Arial,sans-serif; color:#9996a3; }
+    .key { position:absolute; left:8px; top:8px; width:21px; height:21px; line-height:19px; border:1px solid #656274; border-radius:50%; font:10px Arial,sans-serif; }
+    .cost { position:absolute; right:9px; top:9px; color:var(--gold); font:700 11px Arial,sans-serif; }
+    .log { position:absolute; left:50%; bottom:178px; z-index:6; transform:translateX(-50%); min-width:260px; text-align:center; font:700 12px Arial,sans-serif; letter-spacing:1px; color:#d4d0dc; }
+    .overlay { display:none; position:absolute; z-index:10; inset:0; background:rgba(7,7,12,.88); align-items:center; justify-content:center; flex-direction:column; }
+    .overlay.show { display:flex; }
+    .overlay h1 { margin:0 0 14px; font-size:54px; letter-spacing:8px; color:var(--gold); }
+    .overlay p { margin:0 0 24px; color:#aaa6b4; }
+    .restart { width:190px; height:48px; border:1px solid var(--gold); background:transparent; color:var(--ink); font:700 13px Arial,sans-serif; letter-spacing:2px; cursor:pointer; }
+    .restart:hover { background:var(--gold); color:#171725; }
+    @media(max-width:700px){ .game{min-height:560px;grid-template-rows:74px 1fr 170px}.brand{font-size:15px}.turn{right:14px;top:27px}.arena{padding:0 5px}.fighter{height:270px}.fighter-name{font-size:12px}.stats{width:140px}.figure{transform:scale(.78);transform-origin:bottom}.enemy{transform:scaleX(-1) scale(.78)}.enemy.hit{animation:enemymobile .35s ease}@keyframes enemymobile{20%,60%{transform:scaleX(-1) scale(.78) translateX(-18px)}40%,80%{transform:scaleX(-1) scale(.78) translateX(12px)}}.actions{gap:6px;padding:18px 6px 0}.action{width:31%;height:106px}.action-name{font-size:13px}.action-desc{font-size:9px}.log{bottom:168px}.overlay h1{font-size:40px}}
+  </style>
+</head>
+<body>
+<div class="game">
+  <header><div class="brand"><span>Turn</span> of Fate</div><div class="turn" id="turnLabel">PERMAINAN BERLANGSUNG</div></header>
+  <main class="arena">
+    <section class="fighter player">
+      <div class="fighter-name">Kael</div>
+      <div class="stats"><div class="hp-row"><span>NYAWA</span><span id="pHpText">100 / 100</span></div><div class="bar"><div class="bar-fill" id="pHp"></div></div><div class="energy" id="pEnergy"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <div class="figure" id="playerFigure"><div class="shadow"></div><div class="body"></div><div class="head"></div><div class="sword"></div></div>
+      <div class="slash" id="playerSlash"></div>
+    </section>
+    <section class="fighter enemy">
+      <div class="fighter-name">Nyx</div>
+      <div class="stats"><div class="hp-row"><span>NYAWA</span><span id="eHpText">100 / 100</span></div><div class="bar"><div class="bar-fill" id="eHp"></div></div><div class="energy"><i class="on"></i><i class="on"></i></div></div>
+      <div class="figure" id="enemyFigure"><div class="shadow"></div><div class="body"></div><div class="head"></div><div class="sword"></div></div>
+    </section>
+  </main>
+  <div class="log" id="log">Giliranmu — pilih aksi</div>
+  <nav class="actions">
+    <button class="action" id="attack"><span class="key">1</span><span class="action-name">Serang</span><span class="action-desc">Kerusakan 14–20</span></button>
+    <button class="action" id="power" disabled><span class="key">2</span><span class="cost">3 EN</span><span class="action-name">Serangan Kuat</span><span class="action-desc">Kerusakan 25–32</span></button>
+    <button class="action" id="heal"><span class="key">3</span><span class="cost">1 EN</span><span class="action-name">Sembuh</span><span class="action-desc">Pulihkan 18–26</span></button>
+  </nav>
+  <div class="overlay" id="overlay"><h1 id="result">MENANG</h1><p id="summary">Musuh telah dikalahkan</p><button class="restart" id="restart">MAIN LAGI</button></div>
+</div>
+<script>
+  let player={hp:100,energy:3}, enemy={hp:100}, busy=false, ended=false;
+  const $=s=>document.querySelector(s);
+  const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  function update(){
+    $('#pHp').style.width=player.hp+'%'; $('#eHp').style.width=enemy.hp+'%';
+    $('#pHpText').textContent=`${player.hp} / 100`; $('#eHpText').textContent=`${enemy.hp} / 100`;
+    document.querySelectorAll('#pEnergy i').forEach((el,i)=>el.classList.toggle('on',i<player.energy));
+    $('#power').disabled=busy||ended||player.energy<3; $('#heal').disabled=busy||ended||player.energy<1;
+    $('#attack').disabled=busy||ended;
+  }
+  function damage(el,amount){
+    const d=document.createElement('div'); d.className='damage'; d.textContent='-'+amount; el.appendChild(d); setTimeout(()=>d.remove(),900);
+  }
+  function log(t){$('#log').textContent=t}
+  function enemyTurn(){
+    if(ended)return;
+    $('#turnLabel').textContent='GILIRAN MUSUH'; busy=true; update(); log('Nyx sedang mengambil tindakan...');
+    setTimeout(()=>{
+      const amount=rand(10,17); player.hp=Math.max(0,player.hp-amount);
+      $('#playerFigure').classList.add('hit'); damage($('#playerFigure'),amount);
+      setTimeout(()=>$('#playerFigure').classList.remove('hit'),380);
+      log(`Nyx menyerang — ${amount} kerusakan`); update();
+      setTimeout(()=>{ if(player.hp<=0)finish(false); else { busy=false; player.energy=Math.min(3,player.energy+1); $('#turnLabel').textContent='GILIRANMU'; log('Giliranmu — pilih aksi'); update(); }},850);
+    },650);
+  }
+  function act(type){
+    if(busy||ended)return;
+    busy=true; update();
+    if(type==='attack'||type==='power'){
+      const strong=type==='power'; const amount=rand(strong?25:14,strong?32:20);
+      if(strong)player.energy-=3;
+      $('#playerSlash').classList.add('active'); setTimeout(()=>$('#playerSlash').classList.remove('active'),380);
+      enemy.hp=Math.max(0,enemy.hp-amount); $('#enemyFigure').classList.add('hit'); damage($('#enemyFigure'),amount);
+      setTimeout(()=>$('#enemyFigure').classList.remove('hit'),380); log(strong?'Serangan kuat mengenai sasaran!':'Serangan berhasil!'); update();
+      setTimeout(()=>{if(enemy.hp<=0)finish(true);else enemyTurn()},900);
+    }else{
+      player.energy--; const amount=Math.min(26,rand(18,26)); const before=player.hp; player.hp=Math.min(100,player.hp+amount); const healed=player.hp-before;
+      log(`Kael memulihkan ${healed} nyawa`); update(); setTimeout(enemyTurn,900);
+    }
+  }
+  function finish(win){ ended=true;busy=true;update(); $('#turnLabel').textContent='PERTEMPURAN SELESAI'; $('#result').textContent=win?'MENANG':'KALAH'; $('#summary').textContent=win?'Musuh telah dikalahkan':'Kael telah tumbang'; setTimeout(()=>$('#overlay').classList.add('show'),450); }
+  $('#attack').onclick=()=>act('attack'); $('#power').onclick=()=>act('power'); $('#heal').onclick=()=>act('heal');
+  document.addEventListener('keydown',e=>{if(e.key==='1')act('attack');if(e.key==='2')act('power');if(e.key==='3')act('heal')});
+  $('#restart').onclick=()=>location.reload(); update();
+</script>
+</body>
+</html>
