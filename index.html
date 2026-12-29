@@ -5,65 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Turn of Fate</title>
   <style>
-    :root { --ink:#f8f5e8; --gold:#f6c85f; --red:#dc5c54; --green:#61b390; --panel:#171725; }
+    :root { --ink:#fff8dc; --gold:#ffd45e; --red:#e95854; --sky:#79c8df; --deep:#192d4a; --pixel:'Courier New',monospace; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; overflow:hidden; font-family:Georgia,'Times New Roman',serif; color:var(--ink); background:#090912; }
-    .game { position:relative; width:100vw; height:100vh; min-height:620px; display:grid; grid-template-rows:86px 1fr 190px; background:radial-gradient(circle at 50% 43%,#2a2941 0 15%,#171725 37%,#090912 78%); }
-    .game::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.32; background-image:linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25%),linear-gradient(-45deg,rgba(255,255,255,.025) 25%,transparent 25%); background-size:28px 28px; }
-    header { z-index:2; display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid rgba(246,200,95,.18); }
-    .brand { font-size:20px; letter-spacing:7px; text-transform:uppercase; }
+    body { margin:0; min-height:100vh; overflow:hidden; color:var(--ink); background:#182742; font-family:var(--pixel); }
+    .game { position:relative; width:100vw; height:100vh; min-height:600px; display:grid; grid-template-rows:72px 1fr 168px; overflow:hidden; background:linear-gradient(#72c7db 0%,#b6e2d0 65%,#79bd76 65%,#43865b 100%); }
+    .game::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.2; background-image:linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px); background-size:32px 32px; }
+    header { z-index:2; display:flex; align-items:center; justify-content:space-between; padding:0 30px; background:#263550; border-bottom:4px solid #17233a; box-shadow:0 4px 0 rgba(0,0,0,.16); }
+    .brand { font-size:18px; font-weight:900; letter-spacing:3px; text-transform:uppercase; text-shadow:3px 3px #101a2b; }
     .brand span { color:var(--gold); }
-    .turn { position:absolute; right:38px; top:31px; font:700 13px Arial,sans-serif; letter-spacing:2px; color:#aaa6b4; }
-    .arena { position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; align-items:center; max-width:980px; width:100%; margin:auto; }
-    .fighter { position:relative; height:330px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
-    .fighter-name { position:absolute; top:5px; font-size:15px; letter-spacing:4px; text-transform:uppercase; }
-    .stats { position:absolute; top:35px; width:220px; }
-    .hp-row { display:flex; justify-content:space-between; font:700 11px Arial,sans-serif; letter-spacing:1px; color:#bbb8c4; }
-    .bar { height:8px; margin-top:7px; background:#393642; border:1px solid #0b0b10; overflow:hidden; }
-    .bar-fill { height:100%; width:100%; background:linear-gradient(90deg,#7e2f31,var(--red)); transition:width .45s ease; }
-    .enemy .bar-fill { background:linear-gradient(90deg,#4b3140,#b95e83); }
-    .energy { display:flex; gap:5px; margin-top:8px; }
-    .energy i { width:8px; height:8px; border:1px solid #777282; transform:rotate(45deg); }
-    .energy i.on { background:var(--gold); border-color:var(--gold); box-shadow:0 0 8px rgba(246,200,95,.5); }
-    .figure { width:210px; height:260px; position:relative; filter:drop-shadow(0 18px 12px rgba(0,0,0,.45)); transition:transform .18s ease; }
+    .turn { padding:9px 14px; border:2px solid #71819b; background:#1b2940; font:bold 11px var(--pixel); letter-spacing:1px; color:#fff4c9; }
+    .arena { position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; align-items:end; max-width:1000px; width:100%; margin:0 auto; padding:28px 36px 38px; }
+    .arena::before { content:""; position:absolute; left:0; right:0; bottom:35px; height:10px; background:#326449; box-shadow:0 10px #28553f,0 20px #214936,0 30px #1a3c32; }
+    .arena::after { content:""; position:absolute; top:30px; left:12%; width:74px; height:18px; background:#eff7d6; box-shadow:18px -12px 0 3px #eff7d6,40px 0 0 0 #eff7d6, 560px 25px 0 0 #eff7d6,578px 13px 0 2px #eff7d6,600px 25px 0 0 #eff7d6; opacity:.82; }
+    .fighter { position:relative; z-index:1; height:100%; min-height:360px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+    .fighter-name { position:absolute; top:18px; padding:7px 12px; background:#23344e; border:2px solid #15233b; box-shadow:3px 3px rgba(26,40,62,.4); font:bold 13px var(--pixel); letter-spacing:2px; text-transform:uppercase; }
+    .stats { position:absolute; top:60px; width:220px; padding:10px; background:#263550; border:3px solid #17233a; box-shadow:4px 4px rgba(25,43,57,.25); }
+    .hp-row { display:flex; justify-content:space-between; font:bold 10px var(--pixel); letter-spacing:1px; color:#f8f0cf; }
+    .bar { height:12px; margin-top:7px; padding:2px; background:#111d31; border:2px solid #6d7790; overflow:hidden; }
+    .bar-fill { height:100%; width:100%; background:#e95854; transition:width .45s steps(8); }
+    .enemy .bar-fill { background:#d95e91; }
+    .energy { display:flex; gap:6px; margin-top:8px; }
+    .energy i { width:10px; height:10px; background:#37445c; border:2px solid #7d8798; }
+    .energy i.on { background:var(--gold); border-color:#fff0a1; box-shadow:2px 2px #a96935; }
+    .figure { width:210px; height:260px; position:relative; image-rendering:pixelated; filter:drop-shadow(0 8px 0 rgba(28,54,57,.28)); transition:transform .18s steps(3); }
+    .sprite { position:absolute; inset:0; width:100%; height:100%; overflow:visible; shape-rendering:crispEdges; }
     .enemy { transform:scaleX(-1); }
     .enemy .stats,.enemy .fighter-name { transform:scaleX(-1); }
     .enemy .stats { text-align:left; }
-    .shadow { position:absolute; bottom:-8px; width:210px; height:28px; border-radius:50%; background:rgba(0,0,0,.55); }
-    .body { position:absolute; left:55px; bottom:10px; width:100px; height:145px; border-radius:48px 48px 20px 20px; background:linear-gradient(100deg,#2a5264,#6ba0a7 55%,#244a58); clip-path:polygon(28% 0,72% 0,100% 30%,84% 100%,16% 100%,0 30%); }
-    .enemy .body { background:linear-gradient(100deg,#562a50,#9b5b74 55%,#48233e); }
-    .head { position:absolute; left:78px; bottom:145px; width:54px; height:64px; border-radius:50% 50% 42% 42%; background:#d1aa86; }
-    .enemy .head { background:#bca09a; }
-    .head::before { content:""; position:absolute; width:64px; height:30px; left:-5px; top:-3px; border-radius:60% 60% 20% 20%; background:#2a1d28; }
-    .head::after { content:""; position:absolute; width:42px; height:10px; left:6px; bottom:-12px; border-left:4px solid #d1aa86; border-right:4px solid #d1aa86; }
-    .sword { position:absolute; width:10px; height:180px; left:168px; bottom:35px; background:linear-gradient(90deg,#8e96a1,#d8dde0,#777f8a); clip-path:polygon(50% 0,100% 13%,75% 100%,25% 100%,0 13%); transform:rotate(-20deg); }
-    .sword::after { content:""; position:absolute; width:58px; height:9px; left:-24px; bottom:28px; background:#d4aa58; transform:rotate(20deg); }
-    .enemy .sword { height:155px; left:25px; background:linear-gradient(90deg,#733c59,#c57692,#682d48); transform:rotate(16deg); }
-    .slash { position:absolute; left:50%; bottom:100px; width:300px; height:300px; border:4px solid transparent; border-right-color:rgba(246,200,95,.9); border-radius:50%; opacity:0; transform:rotate(-35deg) scale(.3); pointer-events:none; }
-    .slash.active { animation:slash .35s ease-out; }
+    .slash { position:absolute; left:50%; bottom:100px; width:190px; height:190px; border:7px solid transparent; border-right-color:#fff0a1; border-radius:50%; opacity:0; transform:rotate(-35deg) scale(.3); pointer-events:none; image-rendering:pixelated; }
+    .slash.active { animation:slash .35s steps(4) forwards; }
     @keyframes slash { 0%{opacity:1;transform:rotate(-35deg) scale(.3)} 100%{opacity:0;transform:rotate(-35deg) scale(1.2)} }
-    .hit { animation:hit .35s ease; }
+    .hit { animation:hit .35s steps(4); }
     @keyframes hit { 20%,60%{transform:translateX(-18px)} 40%,80%{transform:translateX(12px)} }
-    .enemy.hit { animation:enemyhit .35s ease; }
+    .enemy.hit { animation:enemyhit .35s steps(4); }
     @keyframes enemyhit { 20%,60%{transform:scaleX(-1) translateX(-18px)} 40%,80%{transform:scaleX(-1) translateX(12px)} }
-    .damage { position:absolute; z-index:5; left:50%; top:48%; font:700 28px Arial,sans-serif; color:#fff3c4; text-shadow:0 2px 10px #d15151; animation:float 1s ease forwards; }
+    .damage { position:absolute; z-index:5; left:50%; top:48%; font:bold 24px var(--pixel); color:#fff3a6; text-shadow:3px 3px #a82f46; animation:float 1s steps(5) forwards; }
     @keyframes float { to { opacity:0; transform:translateY(-70px); } }
-    .actions { z-index:3; display:flex; align-items:flex-start; justify-content:center; gap:12px; padding-top:26px; background:linear-gradient(180deg,rgba(12,12,20,.92),#090912); border-top:1px solid rgba(246,200,95,.12); }
-    .action { width:170px; height:104px; border:1px solid #4c4a58; background:linear-gradient(145deg,#242431,#171722); color:var(--ink); cursor:pointer; transition:.18s; position:relative; }
-    .action:hover:not(:disabled) { transform:translateY(-5px); border-color:var(--gold); background:linear-gradient(145deg,#303040,#1d1d29); }
-    .action:disabled { opacity:.38; cursor:not-allowed; }
-    .action-name { display:block; font-size:16px; letter-spacing:2px; text-transform:uppercase; }
-    .action-desc { display:block; margin-top:9px; font:11px Arial,sans-serif; color:#9996a3; }
-    .key { position:absolute; left:8px; top:8px; width:21px; height:21px; line-height:19px; border:1px solid #656274; border-radius:50%; font:10px Arial,sans-serif; }
-    .cost { position:absolute; right:9px; top:9px; color:var(--gold); font:700 11px Arial,sans-serif; }
-    .log { position:absolute; left:50%; bottom:178px; z-index:6; transform:translateX(-50%); min-width:260px; text-align:center; font:700 12px Arial,sans-serif; letter-spacing:1px; color:#d4d0dc; }
-    .overlay { display:none; position:absolute; z-index:10; inset:0; background:rgba(7,7,12,.88); align-items:center; justify-content:center; flex-direction:column; }
+    .actions { z-index:3; display:grid; grid-template-columns:repeat(3,minmax(0,190px)); align-content:center; justify-content:center; gap:14px; padding:16px 20px 20px; background:#23334d; border-top:5px solid #17233a; box-shadow:0 -5px rgba(255,255,255,.12); }
+    .action { width:100%; min-height:112px; border:3px solid #8490a5; border-right-color:#101b2d; border-bottom-color:#101b2d; background:#344561; color:var(--ink); cursor:pointer; transition:transform .12s steps(2),background .12s; position:relative; text-align:left; padding:22px 15px 12px 48px; font-family:var(--pixel); box-shadow:inset 3px 3px rgba(255,255,255,.08); }
+    .action:hover:not(:disabled) { transform:translateY(-4px); border-color:var(--gold); background:#405679; }
+    .action:active:not(:disabled) { transform:translateY(2px); }
+    .action:disabled { opacity:.48; cursor:not-allowed; filter:saturate(.55); }
+    .action-icon { position:absolute; left:12px; top:47px; width:27px; text-align:center; color:var(--gold); font:bold 23px var(--pixel); line-height:1; text-shadow:2px 2px #17233a; }
+    .action-name { display:block; font:bold 14px var(--pixel); letter-spacing:1px; text-transform:uppercase; line-height:1.25; }
+    .action-desc { display:block; margin-top:9px; font:bold 10px var(--pixel); color:#c8d1d9; }
+    .key { position:absolute; left:11px; top:12px; width:25px; height:25px; display:grid; place-items:center; border:2px solid #e5d9af; background:#182640; color:#fff4cf; font:bold 13px var(--pixel); box-shadow:2px 2px #101b2d; }
+    .cost { position:absolute; right:8px; top:7px; color:var(--gold); font:bold 10px var(--pixel); }
+    .log { position:absolute; z-index:2; left:50%; bottom:185px; transform:translateX(-50%); min-width:270px; max-width:80%; padding:9px 14px; border:2px solid #243651; background:#fff4ce; color:#263550; text-align:center; font:bold 11px var(--pixel); box-shadow:3px 3px rgba(28,54,57,.25); }
+    .overlay { display:none; position:absolute; z-index:10; inset:0; background:rgba(18,31,51,.88); align-items:center; justify-content:center; flex-direction:column; }
     .overlay.show { display:flex; }
-    .overlay h1 { margin:0 0 14px; font-size:54px; letter-spacing:8px; color:var(--gold); }
-    .overlay p { margin:0 0 24px; color:#aaa6b4; }
-    .restart { width:190px; height:48px; border:1px solid var(--gold); background:transparent; color:var(--ink); font:700 13px Arial,sans-serif; letter-spacing:2px; cursor:pointer; }
-    .restart:hover { background:var(--gold); color:#171725; }
-    @media(max-width:700px){ .game{min-height:560px;grid-template-rows:74px 1fr 170px}.brand{font-size:15px}.turn{right:14px;top:27px}.arena{padding:0 5px}.fighter{height:270px}.fighter-name{font-size:12px}.stats{width:140px}.figure{transform:scale(.78);transform-origin:bottom}.enemy{transform:scaleX(-1) scale(.78)}.enemy.hit{animation:enemymobile .35s ease}@keyframes enemymobile{20%,60%{transform:scaleX(-1) scale(.78) translateX(-18px)}40%,80%{transform:scaleX(-1) scale(.78) translateX(12px)}}.actions{gap:6px;padding:18px 6px 0}.action{width:31%;height:106px}.action-name{font-size:13px}.action-desc{font-size:9px}.log{bottom:168px}.overlay h1{font-size:40px}}
+    .overlay h1 { margin:0 0 14px; font:bold 48px var(--pixel); letter-spacing:5px; color:var(--gold); text-shadow:4px 4px #a34349; }
+    .overlay p { margin:0 0 24px; color:#f5edcf; font:bold 13px var(--pixel); }
+    .restart { width:190px; height:48px; border:3px solid #fff0a1; border-right-color:#a96935; border-bottom-color:#a96935; background:#344561; color:var(--ink); font:bold 13px var(--pixel); letter-spacing:1px; cursor:pointer; }
+    .restart:hover { background:var(--gold); color:#17233a; }
+    @media(max-width:700px){ .game{min-height:560px;grid-template-rows:62px 1fr 150px}.brand{font-size:13px;letter-spacing:1px}header{padding:0 12px}.turn{padding:7px;font-size:9px}.arena{padding:18px 8px 34px}.fighter{min-height:320px}.fighter-name{top:12px;font-size:10px}.stats{top:48px;width:clamp(125px,39vw,190px);padding:7px}.figure{transform:scale(.78);transform-origin:bottom}.enemy{transform:scaleX(-1) scale(.78)}.enemy.hit{animation:enemymobile .35s steps(4)}@keyframes enemymobile{20%,60%{transform:scaleX(-1) scale(.78) translateX(-18px)}40%,80%{transform:scaleX(-1) scale(.78) translateX(12px)}}.actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:13px 9px}.action{min-height:100px;padding:25px 5px 8px 35px}.action-name{font-size:11px;letter-spacing:0}.action-desc{font-size:8px;margin-top:7px}.key{left:6px;top:9px;width:22px;height:22px;font-size:11px}.cost{top:7px;right:5px;font-size:9px}.log{bottom:160px;min-width:240px;font-size:9px}.arena::after{left:4%;transform:scale(.7);transform-origin:left top}.overlay h1{font-size:36px}}
+    @media(max-height:650px) and (min-width:701px){.game{grid-template-rows:58px 1fr 140px}.arena{padding-top:8px;padding-bottom:28px}.fighter{min-height:300px}.figure{transform:scale(.82);transform-origin:bottom}.actions{padding:8px 20px}.action{min-height:100px}.log{bottom:150px}}
+
   </style>
 </head>
 <body>
@@ -73,20 +70,40 @@
     <section class="fighter player">
       <div class="fighter-name">Kael</div>
       <div class="stats"><div class="hp-row"><span>NYAWA</span><span id="pHpText">100 / 100</span></div><div class="bar"><div class="bar-fill" id="pHp"></div></div><div class="energy" id="pEnergy"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
-      <div class="figure" id="playerFigure"><div class="shadow"></div><div class="body"></div><div class="head"></div><div class="sword"></div></div>
+      <div class="figure" id="playerFigure">
+        <svg class="sprite" viewBox="0 0 180 220" aria-label="Prajurit pixel Kael" role="img">
+          <rect x="40" y="207" width="100" height="8" fill="#285044"/><rect x="50" y="199" width="24" height="8" fill="#182d43"/><rect x="108" y="199" width="24" height="8" fill="#182d43"/>
+          <rect x="58" y="148" width="24" height="54" fill="#28536a"/><rect x="102" y="148" width="24" height="54" fill="#28536a"/><rect x="54" y="188" width="32" height="14" fill="#15243b"/><rect x="98" y="188" width="32" height="14" fill="#15243b"/>
+          <rect x="50" y="90" width="80" height="68" fill="#277d82"/><rect x="58" y="98" width="64" height="52" fill="#39a49a"/><rect x="82" y="96" width="16" height="56" fill="#ffd45e"/><rect x="70" y="120" width="40" height="10" fill="#d39a49"/>
+          <rect x="34" y="102" width="20" height="48" fill="#d69c65"/><rect x="126" y="98" width="18" height="40" fill="#d69c65"/><rect x="28" y="136" width="28" height="20" fill="#277d82"/><rect x="124" y="128" width="24" height="20" fill="#277d82"/>
+          <rect x="64" y="46" width="52" height="48" fill="#e9b982"/><rect x="56" y="54" width="12" height="30" fill="#e9b982"/><rect x="112" y="54" width="12" height="30" fill="#e9b982"/>
+          <rect x="56" y="38" width="64" height="18" fill="#273249"/><rect x="64" y="28" width="48" height="18" fill="#273249"/><rect x="72" y="20" width="32" height="12" fill="#273249"/><rect x="72" y="58" width="8" height="8" fill="#273249"/><rect x="104" y="58" width="8" height="8" fill="#273249"/>
+          <rect x="136" y="42" width="10" height="84" fill="#dce9df"/><rect x="144" y="34" width="10" height="12" fill="#f5f1d5"/><rect x="136" y="124" width="10" height="24" fill="#a9b9b2"/><rect x="126" y="142" width="30" height="8" fill="#e5ba55"/><rect x="136" y="150" width="10" height="16" fill="#6f432f"/>
+        </svg>
+      </div>
       <div class="slash" id="playerSlash"></div>
     </section>
     <section class="fighter enemy">
       <div class="fighter-name">Nyx</div>
       <div class="stats"><div class="hp-row"><span>NYAWA</span><span id="eHpText">100 / 100</span></div><div class="bar"><div class="bar-fill" id="eHp"></div></div><div class="energy"><i class="on"></i><i class="on"></i></div></div>
-      <div class="figure" id="enemyFigure"><div class="shadow"></div><div class="body"></div><div class="head"></div><div class="sword"></div></div>
+      <div class="figure" id="enemyFigure">
+        <svg class="sprite" viewBox="0 0 180 220" aria-label="Ksatria pixel Nyx" role="img">
+          <rect x="40" y="207" width="100" height="8" fill="#35434b"/><rect x="50" y="199" width="24" height="8" fill="#33243c"/><rect x="108" y="199" width="24" height="8" fill="#33243c"/>
+          <rect x="58" y="148" width="24" height="54" fill="#593652"/><rect x="102" y="148" width="24" height="54" fill="#593652"/><rect x="54" y="188" width="32" height="14" fill="#261e35"/><rect x="98" y="188" width="32" height="14" fill="#261e35"/>
+          <rect x="50" y="90" width="80" height="68" fill="#813f68"/><rect x="58" y="98" width="64" height="52" fill="#b65379"/><rect x="82" y="96" width="16" height="56" fill="#d9ac54"/><rect x="70" y="120" width="40" height="10" fill="#743958"/>
+          <rect x="34" y="102" width="20" height="48" fill="#c38b8d"/><rect x="126" y="98" width="18" height="40" fill="#c38b8d"/><rect x="28" y="136" width="28" height="20" fill="#813f68"/><rect x="124" y="128" width="24" height="20" fill="#813f68"/>
+          <rect x="64" y="46" width="52" height="48" fill="#d0a3a0"/><rect x="56" y="54" width="12" height="30" fill="#d0a3a0"/><rect x="112" y="54" width="12" height="30" fill="#d0a3a0"/>
+          <rect x="56" y="38" width="64" height="18" fill="#39243c"/><rect x="64" y="28" width="48" height="18" fill="#39243c"/><rect x="72" y="20" width="32" height="12" fill="#39243c"/><rect x="72" y="58" width="8" height="8" fill="#5a294f"/><rect x="104" y="58" width="8" height="8" fill="#5a294f"/>
+          <rect x="136" y="42" width="10" height="84" fill="#d5b6cb"/><rect x="144" y="34" width="10" height="12" fill="#f5e3ed"/><rect x="136" y="124" width="10" height="24" fill="#9b7695"/><rect x="126" y="142" width="30" height="8" fill="#e5ba55"/><rect x="136" y="150" width="10" height="16" fill="#56344c"/>
+        </svg>
+      </div>
     </section>
   </main>
   <div class="log" id="log">Giliranmu — pilih aksi</div>
-  <nav class="actions">
-    <button class="action" id="attack"><span class="key">1</span><span class="action-name">Serang</span><span class="action-desc">Kerusakan 14–20</span></button>
-    <button class="action" id="power" disabled><span class="key">2</span><span class="cost">3 EN</span><span class="action-name">Serangan Kuat</span><span class="action-desc">Kerusakan 25–32</span></button>
-    <button class="action" id="heal"><span class="key">3</span><span class="cost">1 EN</span><span class="action-name">Sembuh</span><span class="action-desc">Pulihkan 18–26</span></button>
+  <nav class="actions" aria-label="Pilih aksi">
+    <button class="action" id="attack"><span class="key">1</span><span class="action-icon">⚔</span><span class="action-name">Serang</span><span class="action-desc">Kerusakan 14–20</span></button>
+    <button class="action" id="heal"><span class="key">2</span><span class="cost">1 EN</span><span class="action-icon">+</span><span class="action-name">Sembuh</span><span class="action-desc">Pulihkan 18–26</span></button>
+    <button class="action" id="power" disabled><span class="key">3</span><span class="cost">3 EN</span><span class="action-icon">✦</span><span class="action-name">Serangan<br>Kuat</span><span class="action-desc">Kerusakan 25–32</span></button>
   </nav>
   <div class="overlay" id="overlay"><h1 id="result">MENANG</h1><p id="summary">Musuh telah dikalahkan</p><button class="restart" id="restart">MAIN LAGI</button></div>
 </div>
@@ -133,7 +150,7 @@
   }
   function finish(win){ ended=true;busy=true;update(); $('#turnLabel').textContent='PERTEMPURAN SELESAI'; $('#result').textContent=win?'MENANG':'KALAH'; $('#summary').textContent=win?'Musuh telah dikalahkan':'Kael telah tumbang'; setTimeout(()=>$('#overlay').classList.add('show'),450); }
   $('#attack').onclick=()=>act('attack'); $('#power').onclick=()=>act('power'); $('#heal').onclick=()=>act('heal');
-  document.addEventListener('keydown',e=>{if(e.key==='1')act('attack');if(e.key==='2')act('power');if(e.key==='3')act('heal')});
+  document.addEventListener('keydown',e=>{if(e.key==='1')act('attack');if(e.key==='2')act('heal');if(e.key==='3')act('power')});
   $('#restart').onclick=()=>location.reload(); update();
 </script>
 </body>
